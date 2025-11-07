@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8000AGT - Immortality Contract Ticket</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Orbitron:wght@400;700&display=swap');
+
+        :root {
+            --ticket-bg: #1a1a1a;
+            --main-color: #00ff00; /* Neon Green */
+            --highlight-color: #ff3333; /* Red for countdown */
+            --text-color: #ffffff;
+            --ticket-width: 700px;
+            --ticket-height: 400px; /* Increased height to fit buttons */
+            --border-radius: 15px;
+        }
+
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background-color: #0d0d0d;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .ticket-container {
+            width: var(--ticket-width);
+            height: var(--ticket-height);
+            background-color: var(--ticket-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.4);
+            border: 2px solid var(--main-color);
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Dashed Line separator for ticket tear-off */
+        .ticket-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 70%;
+            border-left: 2px dashed #444;
+            z-index: 1;
+        }
+
+        .ticket-main, .ticket-stub {
+            padding: 30px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .ticket-main {
+            width: 70%;
+            border-right: 1px solid #333;
+        }
+
+        .ticket-stub {
+            width: 30%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8em;
+            color: var(--main-color);
+            text-shadow: 0 0 5px var(--main-color);
+            margin-bottom: 5px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 20px;
+            margin-top: 15px;
+            font-size: 0.85em;
+        }
+
+        .label {
+            color: #aaa;
+            font-size: 0.75em;
+            text-transform: uppercase;
+        }
+
+        .value {
+            color: var(--text-color);
+            font-weight: bold;
+            word-wrap: break-word;
+            max-width: 100%;
+        }
+
+        .wallet-id {
+            grid-column: 1 / -1;
+            font-size: 0.7em;
+            color: #ffcc00;
+        }
+        
+        /* Countdown Style */
+        .countdown-title {
+            font-size: 0.8em;
+            color: var(--highlight-color);
+            text-transform: uppercase;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-top: 5px;
+            padding: 10px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            border: 1px solid var(--highlight-color);
+        }
+
+        .countdown-item {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+            padding: 0 5px;
+        }
+
+        .countdown-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5em;
+            color: var(--highlight-color);
+            text-shadow: 0 0 5px var(--highlight-color);
+        }
+
+        .countdown-label {
+            font-size: 0.6em;
+            color: #ccc;
+            text-transform: uppercase;
+        }
+
+        .life-tag {
+            font-size: 0.7em;
+            text-align: center;
+            color: var(--main-color);
+            margin-top: 5px;
+        }
+        
+        /* Stub Section (Right Side) */
+        .qr-code-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding-bottom: 15px;
+        }
+
+        .qr-code-area img {
+            width: 120px;
+            height: 120px;
+            background-color: var(--text-color);
+            padding: 5px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .qc-code-value {
+            font-size: 0.6em;
+            word-break: break-all;
+            color: var(--main-color);
+            text-align: center;
+            padding: 0 5px;
+        }
+
+        .links-area {
+            font-size: 0.7em;
+            margin-top: 15px;
+            border-top: 1px dashed #444;
+            padding-top: 10px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px; /* Spacing between buttons/links */
+        }
+        
+        .links-area strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #aaa;
+        }
+
+        .link-button {
+            display: block;
+            background-color: var(--main-color);
+            color: #0d0d0d;
+            border: none;
+            padding: 8px 5px;
+            text-align: center;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-family: 'Orbitron', sans-serif;
+            transition: background-color 0.2s;
+        }
+
+        .link-button:hover {
+            background-color: #00e600;
+        }
+
+        .qc-button {
+            background-color: #00ccff; /* Blue for QC/AugVT System */
+            color: #0d0d0d;
+        }
+        .qc-button:hover {
+            background-color: #00aaff;
+        }
+
+
+        /* Live Clock */
+        .live-clock {
+            text-align: right;
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 15px;
+            border-top: 1px solid #333;
+            padding-top: 10px;
+        }
+
+        .live-clock .time-value {
+            font-size: 1.1em;
+            color: var(--main-color);
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="ticket-container">
+    <div class="ticket-main">
+        <h1>8000AGT</h1>
+        <p class="life-tag">Immortality Contract — Lifespan Up to 8000 Years</p>
+
+        <div class="info-grid">
+            <div class="detail-block">
+                <div class="label">Ticket Type</div>
+                <div class="value">8000AGT - Adult</div>
+            </div>
+            <div class="detail-block">
+                <div class="label">Provider</div>
+                <div class="value">Tomorrow's World Order</div>
+            </div>
+            <div class="detail-block">
+                <div class="label">Date Purchased</div>
+                <div class="value">07/11/25 at 05:07</div>
+            </div>
+            <div class="detail-block wallet-id">
+                <div class="label">Wallet Address (52 Characters)</div>
+                <div class="value">AGT8000_WALLET_A1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P6Q7R8S9T0X</div>
+            </div>
+        </div>
+
+        <div class="countdown-title">The Lifespan Countdown</div>
+        <div class="countdown" id="countdown-timer">
+            <div class="countdown-item">
+                <span class="countdown-value" id="days-value">--</span>
+                <span class="countdown-label">Days</span>
+            </div>
+            <div class="countdown-item">
+                <span class="countdown-value" id="hours-value">--</span>
+                <span class="countdown-label">Hours</span>
+            </div>
+            <div class="countdown-item">
+                <span class="countdown-value" id="minutes-value">--</span>
+                <span class="countdown-label">Minutes</span>
+            </div>
+            <div class="countdown-item">
+                <span class="countdown-value" id="seconds-value">--</span>
+                <span class="countdown-label">Seconds</span>
+            </div>
+        </div>
+
+        <div class="live-clock">
+            Today's Date & Time: <span id="current-datetime" class="time-value"></span>
+        </div>
+    </div>
+
+    <div class="ticket-stub">
+        <div class="qr-code-area">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=J8abcdEFGHIJKLMNop1234567890wXyZaBcD_AGT_8000_TICKET_ID_" alt="Unique QC Code">
+            <div class="label">Unique QC Code Data (52 Chars)</div>
+            <div class="qc-code-value">J8abcdEFGHIJKLMNop1234567890wXyZaBcD_AGT_8000_TICKET_ID_</div>
+        </div>
+        
+        <div class="links-area">
+            <strong>SYSTEM LINKS</strong>
+            <a href="https://github.com/davidgomadza/AGT8000-wallet-QC" target="_blank" class="link-button qc-button">
+                QC CODE / AUGVT SYSTEM (GitHub)
+            </a>
+            <a href="https://bitcoinayt.world" target="_blank" class="link-button">
+                Web: bitcoinayt.world
+            </a>
+            <a href="https://agt8000.life" target="_blank" class="link-button">
+                Life: agt8000.life
+            </a>
+            <a href="https://j6agtwallet.vercel.app/" target="_blank" class="link-button">
+                Wallet System
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- JavaScript for Interactive Elements ---
+
+    // 1. LIVE DATE AND TIME
+    function updateLiveClock() {
+        const now = new Date();
+        const optionsDate = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+        const optionsTime = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZoneName: 'short' };
+        
+        const dateStr = now.toLocaleDateString('en-US', optionsDate).toUpperCase();
+        const timeStr = now.toLocaleTimeString('en-US', optionsTime);
+
+        document.getElementById('current-datetime').textContent = `${dateStr} ${timeStr}`;
+    }
+
+    // 2. 8000-YEAR COUNTDOWN
+    function updateCountdown() {
+        // Calculate the target end date: Date Purchased (07/11/2025) + 8000 years
+        // Note: Using a fixed start date for consistent 8000-year calculation.
+        const START_DATE = new Date('November 7, 2025 05:07:00 GMT');
+        // Rough calculation for 8000 years: 8000 * 365.25 days
+        const EIGHT_THOUSAND_YEARS_MS = 8000 * 365.25 * 24 * 60 * 60 * 1000; 
+        const TARGET_DATE_MS = START_DATE.getTime() + EIGHT_THOUSAND_YEARS_MS;
+        
+        const now = new Date().getTime();
+        const distance = TARGET_DATE_MS - now;
+
+        // Time calculations
+        const DAY_MS = 24 * 60 * 60 * 1000;
+        const days = Math.floor(distance / DAY_MS);
+        const hours = Math.floor((distance % DAY_MS) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        // Update the HTML
+        document.getElementById('days-value').textContent = days.toLocaleString('en-US'); // Use toLocaleString for comma separation
+        document.getElementById('hours-value').textContent = String(hours).padStart(2, '0');
+        document.getElementById('minutes-value').textContent = String(minutes).padStart(2, '0');
+        document.getElementById('seconds-value').textContent = String(seconds).padStart(2, '0');
+
+        // If the countdown is finished (should be very rare for 8000 years!)
+        if (distance < 0) {
+            clearInterval(countdownInterval);
+            document.getElementById('countdown-timer').innerHTML = '<div style="color:var(--highlight-color); font-size:1.2em;">CONTRACT FULFILLED</div>';
+        }
+    }
+
+    // Initial call and set intervals
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000); // Update clock every second
+
+    updateCountdown();
+    const countdownInterval = setInterval(updateCountdown, 1000); // Update countdown every second
+</script>
+
+</body>
+</html>
